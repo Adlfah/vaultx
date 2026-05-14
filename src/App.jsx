@@ -9,6 +9,8 @@ import {
   Sparkles,
   Trophy,
   Star,
+  Menu,
+  X,
 } from "lucide-react";
 
 import { motion } from "framer-motion";
@@ -112,6 +114,7 @@ function App() {
   const [unlocking, setUnlocking] = useState(false);
 
   const [achievements, setAchievements] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const strength = getStrength(password);
 
@@ -508,7 +511,7 @@ function App() {
             opacity: 1,
             scale: 1,
           }}
-          className="bg-white/5 p-8 rounded-3xl w-[420px] text-center backdrop-blur-xl border border-white/10 z-10"
+          className="bg-white/5 p-6 sm:p-8 rounded-3xl w-full max-w-[420px] mx-4 text-center backdrop-blur-xl border border-white/10 z-10"
         >
           <Shield
             className="mx-auto mb-4 text-violet-400"
@@ -588,7 +591,7 @@ function App() {
   /* ---------------- MAIN ---------------- */
   return (
     <div
-      className={`min-h-screen flex text-white relative overflow-hidden bg-gradient-to-br ${
+      className={`min-h-screen flex text-white relative overflow-x-hidden bg-gradient-to-br ${
         theme === "guardian"
           ? "from-blue-950 via-slate-950 to-black"
           : theme === "shadow"
@@ -598,21 +601,58 @@ function App() {
     >
       {renderBackground()}
 
-      {/* SIDEBAR */}
-      <div className="w-72 bg-white/5 border-r border-white/10 backdrop-blur-xl p-6 z-10">
-
-        <div className="flex items-center gap-3 mb-8">
-          <div className="bg-violet-600 p-2 rounded-2xl">
-            <Shield />
+      {/* MOBILE HEADER BAR */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-black/60 backdrop-blur-xl border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <div className="bg-violet-600 p-1.5 rounded-xl">
+            <Shield size={18} />
           </div>
+          <span className="text-lg font-bold">VaultX</span>
+        </div>
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+          aria-label="Open menu"
+        >
+          <Menu size={20} />
+        </button>
+      </div>
 
-          <h1 className="text-2xl font-bold">
-            VaultX
-          </h1>
+      {/* SIDEBAR OVERLAY (mobile) */}
+      {sidebarOpen && (
+        <div
+          className="md:hidden fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <div className={`
+        fixed md:static top-0 left-0 h-full md:h-auto z-50
+        w-72 shrink-0 bg-black/80 md:bg-white/5 border-r border-white/10 backdrop-blur-xl p-6
+        transition-transform duration-300
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+        overflow-y-auto
+      `}>
+
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <div className="bg-violet-600 p-2 rounded-2xl">
+              <Shield />
+            </div>
+            <h1 className="text-2xl font-bold">VaultX</h1>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <button
-          onClick={lockVault}
+          onClick={() => { lockVault(); setSidebarOpen(false); }}
           className="text-slate-300 flex gap-2 mb-8 hover:text-white transition"
         >
           <Lock size={16} />
@@ -628,7 +668,7 @@ function App() {
 
           <button
             onMouseEnter={() => playSound("hover")}
-            onClick={() => setTheme("guardian")}
+            onClick={() => { setTheme("guardian"); setSidebarOpen(false); }}
             className="block hover:text-cyan-300 transition"
           >
             🛡️ Guardian
@@ -636,7 +676,7 @@ function App() {
 
           <button
             onMouseEnter={() => playSound("hover")}
-            onClick={() => setTheme("shadow")}
+            onClick={() => { setTheme("shadow"); setSidebarOpen(false); }}
             className="block hover:text-gray-300 transition"
           >
             ⚫ Shadow
@@ -644,7 +684,7 @@ function App() {
 
           <button
             onMouseEnter={() => playSound("hover")}
-            onClick={() => setTheme("neon")}
+            onClick={() => { setTheme("neon"); setSidebarOpen(false); }}
             className="block hover:text-pink-300 transition"
           >
             🔮 Neon
@@ -659,13 +699,14 @@ function App() {
             Guardians
           </p>
 
-          <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
 
             {guardians.map((g) => (
               <motion.button
                 key={g.id}
                 onClick={() => {
                   setGuardian(g.id);
+                  setSidebarOpen(false);
 
                   if (g.id === "oracle") {
                     setMood("warning");
@@ -732,23 +773,23 @@ function App() {
       </div>
 
       {/* MAIN */}
-      <div className="flex-1 p-10 z-10">
+      <div className="flex-1 p-4 sm:p-6 md:p-10 z-10 pt-16 md:pt-10 min-w-0">
 
         {/* HEADER */}
-        <div className="mb-8 flex items-center gap-6">
+        <div className="mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
 
           {renderGuardianAvatar()}
 
-          <div>
-            <h2 className="text-5xl font-black">
+          <div className="w-full">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-balance">
               VaultX 🔐
             </h2>
 
-            <p className="text-slate-400 mt-2 text-lg">
+            <p className="text-slate-400 mt-2 text-base sm:text-lg">
               Active Guardian: {current?.name}
             </p>
 
-            <div className="mt-3 flex items-center gap-2 text-sm">
+            <div className="mt-3 flex items-center justify-center sm:justify-start gap-2 text-sm">
 
               <Sparkles size={16} />
 
@@ -761,7 +802,7 @@ function App() {
               </p>
             </div>
 
-            <div className="mt-4 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-slate-300 backdrop-blur-xl">
+            <div className="mt-4 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-slate-300 backdrop-blur-xl text-left">
 
               {strength === "Weak" && (
                 <p>
@@ -812,7 +853,7 @@ function App() {
         {/* INPUTS */}
         <div className="bg-white/5 p-6 rounded-3xl border border-white/10 backdrop-blur-xl mb-10">
 
-          <div className="grid md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
 
             <input
               value={website}
@@ -893,7 +934,7 @@ function App() {
 
             <button
               onClick={addPassword}
-              className="bg-violet-600 rounded-xl flex items-center justify-center gap-2 hover:bg-violet-500 transition"
+              className="bg-violet-600 rounded-xl flex items-center justify-center gap-2 hover:bg-violet-500 transition p-3 sm:col-span-2 md:col-span-1"
             >
               <Plus size={18} />
               Add
@@ -903,7 +944,7 @@ function App() {
         </div>
 
         {/* CARDS */}
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
 
           {filtered.map((item) => (
             <motion.div
