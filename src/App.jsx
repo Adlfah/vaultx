@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { motion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 
 /* ---------------- ENCRYPTION ---------------- */
 import { encrypt, decrypt } from "./crypto";
@@ -988,6 +989,7 @@ function App() {
 
         </div>
       </div>
+      <Analytics />
     </div>
   );
 }
